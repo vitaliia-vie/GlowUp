@@ -1,6 +1,12 @@
 import { db } from "@/services/firebaseConfig";
 import { UserProfile } from "@/types";
-import { arrayRemove, arrayUnion, doc, updateDoc } from "firebase/firestore";
+import {
+  arrayRemove,
+  arrayUnion,
+  deleteField,
+  doc,
+  updateDoc,
+} from "firebase/firestore";
 
 export async function updateProfile(
   uid: string,
@@ -22,4 +28,13 @@ export async function setFavoriteMaster(
   await updateDoc(doc(db, "users", uid), {
     favoriteMasterIds: favorite ? arrayUnion(masterId) : arrayRemove(masterId),
   });
+}
+
+export async function savePushToken(uid: string, token: string): Promise<void> {
+  await updateDoc(doc(db, "users", uid), { expoPushToken: token });
+}
+
+// Called on sign out, so the next person on this phone doesn't get your pushes
+export async function clearPushToken(uid: string): Promise<void> {
+  await updateDoc(doc(db, "users", uid), { expoPushToken: deleteField() });
 }

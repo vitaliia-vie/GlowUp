@@ -228,7 +228,7 @@ export default function ClientHome() {
           <View style={styles.topIcons}>
             <TouchableOpacity
               style={styles.bellButton}
-              onPress={() => router.push("/(master)/messages")}
+              onPress={() => router.push(profile?.role === "master" ? "/(master)/messages" : "/(client)/messages")}
             >
               <Ionicons
                 name="chatbubble-ellipses-outline"
@@ -245,7 +245,7 @@ export default function ClientHome() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.bellButton}
-              onPress={() => router.push("/(master)/notifications")}
+             onPress={() => router.push(profile?.role === "master" ? "/(master)/notifications" : "/(client)/notifications")}
             >
               <Ionicons
                 name="notifications-outline"

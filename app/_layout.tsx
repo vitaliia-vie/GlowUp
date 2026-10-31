@@ -1,4 +1,5 @@
 import DialogHost from "@/components/DialogHost";
+import NotificationsBootstrap from "@/components/NotificationsBootstrap";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { Slot, useRouter, useSegments } from "expo-router";
 import { useEffect } from "react";
@@ -31,6 +32,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthProvider>
         <RootNavigation />
+        <NotificationsBootstrap />
       </AuthProvider>
       {/* Replaces the system alerts with our own dialog */}
       <DialogHost />

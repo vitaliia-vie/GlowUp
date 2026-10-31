@@ -1,4 +1,5 @@
 import { db } from "@/services/firebaseConfig";
+import { sendPush } from "@/services/pushService";
 import {
   addDoc,
   collection,
@@ -43,6 +44,12 @@ export async function createNotification(
     isRead: false,
     createdAt: Date.now(),
   });
+
+  // Also ring the phone. Never blocks or breaks the original action.
+  sendPush(data.userId, data.title, data.body, {
+    type: data.type,
+    relatedId: data.relatedId ?? null,
+  }).catch(() => {});
 }
 
 export function subscribeToNotifications(

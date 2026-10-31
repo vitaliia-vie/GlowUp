@@ -11,6 +11,7 @@ export interface UserProfile {
   specialization?: string;
   instagram?: string; // username only, e.g. "anna.nails"
   favoriteMasterIds?: string[]; // masters saved with the heart
+    expoPushToken?: string; // this phone's push address (development build only)
   createdAt: number;
 }
 

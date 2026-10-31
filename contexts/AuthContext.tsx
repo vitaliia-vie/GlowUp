@@ -1,4 +1,5 @@
 import { auth, db } from "@/services/firebaseConfig";
+import { clearPushToken } from "@/services/profileApi";
 import { UserProfile, UserRole } from "@/types";
 import {
   createUserWithEmailAndPassword,
@@ -143,7 +144,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const signOut = async () => {
+    const signOut = async () => {
+    // Detach this phone from the account first, while we are still signed in
+    if (firebaseUser) {
+      try {
+        await clearPushToken(firebaseUser.uid);
+      } catch {}
+    }
     await firebaseSignOut(auth);
   };
 

@@ -17,7 +17,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-       "package": "com.vitaliia.glowup",
+      "package": "com.vitaliia.glowup",
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -39,20 +39,22 @@
       "expo-status-bar",
       "expo-web-browser",
       [
-        "expo-notifications",
-        {
-          "icon": "./assets/images/notification-icon.png",
-          "color": "#208AEF",
-          "sounds": [
-            "./assets/sounds/notification.wav"
-          ]
-        }
-      ]
+  "expo-notifications",
+  {
+    "icon": "./assets/images/notification-icon.png",
+    "color": "#208AEF"
+  }
+]
     ],
-    
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "a430393e-260d-4689-9503-e9b09c7d4497"
+      }
     }
   }
 }

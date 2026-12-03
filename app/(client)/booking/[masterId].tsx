@@ -3,33 +3,33 @@ import { colors } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { generateTimeSlots, getAvailability } from "@/services/availabilityApi";
 import {
-    createBooking,
-    getBookingById,
-    getBookingsForMasterOnDate,
-    rescheduleBooking,
+  createBooking,
+  getBookingById,
+  getBookingsForMasterOnDate,
+  rescheduleBooking,
 } from "@/services/bookingsApi";
 import { getMasterProfile } from "@/services/mastersApi";
 import { createDemoPayment } from "@/services/paymentsApi";
 import { getServicesByMaster } from "@/services/servicesApi";
 import {
-    Availability,
-    Booking,
-    SERVICE_CATEGORIES,
-    Service,
-    UserProfile,
+  Availability,
+  Booking,
+  SERVICE_CATEGORIES,
+  Service,
+  UserProfile,
 } from "@/types";
 import { DemoPaymentMethod } from "@/types/payment";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { Calendar, DateData } from "react-native-calendars";
 

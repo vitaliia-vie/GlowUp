@@ -1,5 +1,6 @@
 import Avatar from "@/components/Avatar";
 import RoleSwitch from "@/components/RoleSwitch";
+import SideMenu from "@/components/SideMenu";
 import { colors } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { getBookingsForMaster } from "@/services/bookingsApi";
@@ -87,7 +88,7 @@ function greeting(): string {
 }
 
 export default function MasterHome() {
-  const { profile, signOut } = useAuth();
+  const { profile } = useAuth();
   const router = useRouter();
 
   const [pendingCount, setPendingCount] = useState(0);
@@ -168,9 +169,7 @@ export default function MasterHome() {
       {/* Hero */}
       <View style={styles.hero}>
         <View style={styles.heroTopRow}>
-          <TouchableOpacity onPress={signOut}>
-            <Text style={styles.signOut}>Sign out</Text>
-          </TouchableOpacity>
+          <SideMenu role="master" />
 
           {/* Stripped out automatically in production builds */}
           {__DEV__ && (
@@ -585,3 +584,4 @@ const styles = StyleSheet.create({
   actionTitle: { fontSize: 15, fontWeight: "700", color: colors.textPrimary },
   actionSubtitle: { fontSize: 12, color: colors.textSecondary, marginTop: 3 },
 });
+

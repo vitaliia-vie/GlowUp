@@ -7,7 +7,13 @@ export interface UserProfile {
   displayName: string;
   avatarUrl?: string;
   phone?: string;
+  city?: string;
+  // Client-only fields
+  preferences?: string;
   // Master-only fields
+  studioAddress?: string;
+  description?: string;
+  experienceYears?: number | null;
   specialization?: string;
   instagram?: string; // username only, e.g. "anna.nails"
   favoriteMasterIds?: string[]; // masters saved with the heart

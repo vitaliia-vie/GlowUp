@@ -13,7 +13,16 @@ export async function updateProfile(
   data: Partial<
     Pick<
       UserProfile,
-      "displayName" | "specialization" | "phone" | "instagram" | "avatarUrl"
+      | "displayName"
+      | "specialization"
+      | "phone"
+      | "instagram"
+      | "avatarUrl"
+      | "city"
+      | "preferences"
+      | "studioAddress"
+      | "description"
+      | "experienceYears"
     >
   >,
 ): Promise<void> {

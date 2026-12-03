@@ -36,6 +36,12 @@ export default function MasterProfileScreen() {
   );
   const [phone, setPhone] = useState(profile?.phone ?? "");
   const [instagram, setInstagram] = useState(profile?.instagram ?? "");
+  const [city, setCity] = useState(profile?.city ?? "");
+  const [studioAddress, setStudioAddress] = useState(profile?.studioAddress ?? "");
+  const [description, setDescription] = useState(profile?.description ?? "");
+  const [experienceYears, setExperienceYears] = useState(
+    profile?.experienceYears != null ? String(profile.experienceYears) : "",
+  );
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSave = async () => {
@@ -61,6 +67,10 @@ export default function MasterProfileScreen() {
         specialization: specialization.trim(),
         phone: phone.trim(),
         instagram: instagramHandle,
+        city: city.trim(),
+        studioAddress: studioAddress.trim(),
+        description: description.trim(),
+        experienceYears: experienceYears.trim() ? Math.max(0, Number(experienceYears)) : null,
       });
       setProfile({
         ...profile,
@@ -68,6 +78,10 @@ export default function MasterProfileScreen() {
         specialization: specialization.trim(),
         phone: phone.trim(),
         instagram: instagramHandle,
+        city: city.trim(),
+        studioAddress: studioAddress.trim(),
+        description: description.trim(),
+        experienceYears: experienceYears.trim() ? Math.max(0, Number(experienceYears)) : undefined,
       });
       setInstagram(instagramHandle);
       Alert.alert("Saved", "Your profile has been updated.");
@@ -186,6 +200,45 @@ export default function MasterProfileScreen() {
           keyboardType="phone-pad"
         />
 
+        <Text style={styles.label}>City</Text>
+        <TextInput
+          style={styles.input}
+          value={city}
+          onChangeText={setCity}
+          placeholder="City"
+          placeholderTextColor={colors.textSecondary}
+        />
+
+        <Text style={styles.label}>Studio address</Text>
+        <TextInput
+          style={styles.input}
+          value={studioAddress}
+          onChangeText={setStudioAddress}
+          placeholder="Street, building, studio number"
+          placeholderTextColor={colors.textSecondary}
+        />
+
+        <Text style={styles.label}>About me</Text>
+        <TextInput
+          style={[styles.input, styles.multiline]}
+          value={description}
+          onChangeText={setDescription}
+          placeholder="Tell clients about yourself and your approach"
+          placeholderTextColor={colors.textSecondary}
+          multiline
+          textAlignVertical="top"
+        />
+
+        <Text style={styles.label}>Experience (years)</Text>
+        <TextInput
+          style={styles.input}
+          value={experienceYears}
+          onChangeText={(value) => setExperienceYears(value.replace(/[^0-9]/g, ""))}
+          placeholder="e.g. 5"
+          placeholderTextColor={colors.textSecondary}
+          keyboardType="number-pad"
+        />
+
         <Text style={styles.label}>Instagram</Text>
         <TextInput
           style={styles.input}
@@ -250,6 +303,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: 15,
   },
+  multiline: { minHeight: 104, textAlignVertical: "top" },
   chipsScroll: { marginBottom: 6 },
   categoryChip: {
     borderRadius: 18,

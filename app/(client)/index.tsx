@@ -1,6 +1,7 @@
 import Avatar from "@/components/Avatar";
 import MasterPost, { clearMasterPostCache } from "@/components/MasterPost";
 import RoleSwitch from "@/components/RoleSwitch";
+import SideMenu from "@/components/SideMenu";
 import { getServiceSuggestions } from "@/constants/catalog";
 import { CATEGORY_COLORS } from "@/constants/categoryColors";
 import { colors } from "@/constants/theme";
@@ -30,7 +31,7 @@ import {
 const CATEGORY_ORDER = SERVICE_CATEGORIES.map((c) => c.id);
 
 export default function ClientHome() {
-  const { profile, signOut } = useAuth();
+  const { profile } = useAuth();
   const router = useRouter();
   const { favoriteIds, isFavorite, toggleFavorite } = useFavorites();
 
@@ -221,9 +222,7 @@ export default function ClientHome() {
     <View>
       <View style={styles.hero}>
         <View style={styles.heroTopRow}>
-          <TouchableOpacity onPress={signOut}>
-            <Text style={styles.signOut}>Sign out</Text>
-          </TouchableOpacity>
+          <SideMenu role={profile?.role === "master" ? "master" : "client"} />
 
           <View style={styles.topIcons}>
             <TouchableOpacity
@@ -617,3 +616,4 @@ const styles = StyleSheet.create({
   },
   clearText: { color: colors.textPrimary, fontWeight: "600", fontSize: 13 },
 });
+

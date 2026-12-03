@@ -3,31 +3,33 @@ import { colors } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { generateTimeSlots, getAvailability } from "@/services/availabilityApi";
 import {
-  createBooking,
-  getBookingById,
-  getBookingsForMasterOnDate,
-  rescheduleBooking,
+    createBooking,
+    getBookingById,
+    getBookingsForMasterOnDate,
+    rescheduleBooking,
 } from "@/services/bookingsApi";
 import { getMasterProfile } from "@/services/mastersApi";
+import { createDemoPayment } from "@/services/paymentsApi";
 import { getServicesByMaster } from "@/services/servicesApi";
 import {
-  Availability,
-  Booking,
-  SERVICE_CATEGORIES,
-  Service,
-  UserProfile,
+    Availability,
+    Booking,
+    SERVICE_CATEGORIES,
+    Service,
+    UserProfile,
 } from "@/types";
+import { DemoPaymentMethod } from "@/types/payment";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { Calendar, DateData } from "react-native-calendars";
 
@@ -70,6 +72,8 @@ export default function BookingScreen() {
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const [reasonOpen, setReasonOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<DemoPaymentMethod>("vipps");
+  const [paymentPercent, setPaymentPercent] = useState(100);
 
   const selectedService = useMemo(
     () => services.find((s) => s.id === selectedServiceId) ?? null,
@@ -185,15 +189,47 @@ export default function BookingScreen() {
 
     setIsConfirming(true);
     try {
-      await createBooking({
+      const bookingId = await createBooking({
         clientId: profile.uid,
         masterId,
         serviceId: selectedService.id,
         date: selectedDate,
         timeSlot: selectedSlot,
       });
+
+      const totalAmount = Math.max(0, Math.round(Number(selectedService.price) || 0));
+      const amountPaid = paymentMethod === "onsite"
+        ? 0
+        : Math.round((totalAmount * paymentPercent) / 100);
+
+      try {
+        await createDemoPayment({
+          bookingId,
+          clientId: profile.uid,
+          masterId,
+          totalAmount,
+          amountPaid,
+          method: paymentMethod,
+        });
+      } catch (paymentError: any) {
+        // The booking already exists. Avoid asking the client to submit it again.
+        router.replace("/(client)/bookings");
+        Alert.alert(
+          "Booking sent",
+          `Your booking request was created, but the demo payment record could not be saved. ${paymentError?.message ?? ""}`,
+        );
+        return;
+      }
+
       router.replace("/(client)/bookings");
-      Alert.alert("Booked!", "Your appointment request has been sent.");
+      Alert.alert(
+        "Booking sent",
+        paymentMethod === "onsite"
+          ? "Your appointment request was sent. The full amount is marked to be paid at the studio."
+          : amountPaid === 0
+            ? "Your appointment request was sent. No amount was marked as paid."
+            : `Your appointment request was sent. Demo payment recorded: ${amountPaid} NOK.`,
+      );
     } catch (error: any) {
       Alert.alert("Error", error.message ?? "Failed to create booking.");
     } finally {
@@ -281,7 +317,7 @@ export default function BookingScreen() {
       {selectedService ? (
         <View style={[styles.serviceCard, styles.serviceCardActive]}>
           {renderServiceInfo(selectedService)}
-          <Text style={styles.servicePrice}>${selectedService.price}</Text>
+          <Text style={styles.servicePrice}>{selectedService.price} NOK</Text>
           {!isRescheduling && (
             <TouchableOpacity onPress={() => setSelectedServiceId(null)}>
               <Text style={styles.changeText}>Change</Text>
@@ -305,7 +341,7 @@ export default function BookingScreen() {
             onPress={() => setSelectedServiceId(service.id)}
           >
             {renderServiceInfo(service)}
-            <Text style={styles.servicePrice}>${service.price}</Text>
+            <Text style={styles.servicePrice}>{service.price} NOK</Text>
           </TouchableOpacity>
         ))
       )}
@@ -368,6 +404,103 @@ export default function BookingScreen() {
                 </TouchableOpacity>
               ))}
             </View>
+          )}
+
+          {!isRescheduling && (
+            <>
+              <Text style={styles.sectionTitle}>Payment method</Text>
+              <Text style={styles.paymentHint}>
+                Demo checkout · No real money is charged
+              </Text>
+              {([
+                { id: "vipps", label: "Vipps", detail: "Simulated Vipps payment", icon: "phone-portrait-outline" },
+                { id: "card", label: "Bank card", detail: "Simulated card payment", icon: "card-outline" },
+                { id: "apple", label: "Apple Pay", detail: "Simulated Apple Pay", icon: "logo-apple" },
+                { id: "google", label: "Google Pay", detail: "Simulated Google Pay", icon: "logo-google" },
+                { id: "onsite", label: "Pay at the studio", detail: "Pay the full amount in person", icon: "storefront-outline" },
+              ] as const).map((method) => (
+                <TouchableOpacity
+                  key={method.id}
+                  style={[
+                    styles.paymentMethodCard,
+                    paymentMethod === method.id && styles.paymentMethodCardActive,
+                  ]}
+                  onPress={() => setPaymentMethod(method.id)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: paymentMethod === method.id }}
+                >
+                  <Ionicons
+                    name={method.icon as any}
+                    size={21}
+                    color={paymentMethod === method.id ? colors.accent : colors.textSecondary}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.paymentMethodTitle}>{method.label}</Text>
+                    <Text style={styles.paymentMethodDetail}>{method.detail}</Text>
+                  </View>
+                  <Ionicons
+                    name={paymentMethod === method.id ? "radio-button-on" : "radio-button-off"}
+                    size={20}
+                    color={paymentMethod === method.id ? colors.accent : colors.textSecondary}
+                  />
+                </TouchableOpacity>
+              ))}
+
+              <Text style={styles.sectionTitle}>Amount to pay now</Text>
+              {paymentMethod === "onsite" ? (
+                <View style={styles.paymentSummary}>
+                  <Text style={styles.paymentSummaryLabel}>Pay at the studio</Text>
+                  <Text style={styles.paymentSummaryValue}>
+                    {Math.round(Number(selectedService.price) || 0)} NOK
+                  </Text>
+                  <Text style={styles.paymentMethodDetail}>
+                    No payment is recorded now. The full service price remains due at the studio.
+                  </Text>
+                </View>
+              ) : (
+                <>
+                  <View style={styles.amountOptions}>
+                    {([0, 25, 50, 75, 100] as const).map((percent) => (
+                      <TouchableOpacity
+                        key={percent}
+                        style={[
+                          styles.amountOption,
+                          paymentPercent === percent && styles.amountOptionActive,
+                        ]}
+                        onPress={() => setPaymentPercent(percent)}
+                      >
+                        <Text
+                          style={[
+                            styles.amountOptionText,
+                            paymentPercent === percent && styles.amountOptionTextActive,
+                          ]}
+                        >
+                          {percent === 0 ? "Later" : `${percent}%`}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <View style={styles.paymentSummary}>
+                    <View style={styles.paymentSummaryRow}>
+                      <Text style={styles.paymentSummaryLabel}>Pay now</Text>
+                      <Text style={styles.paymentSummaryValue}>
+                        {Math.round(((Number(selectedService.price) || 0) * paymentPercent) / 100)} NOK
+                      </Text>
+                    </View>
+                    <View style={styles.paymentSummaryRow}>
+                      <Text style={styles.paymentSummaryLabel}>Remaining</Text>
+                      <Text style={styles.paymentRemainingValue}>
+                        {Math.max(0, Math.round(Number(selectedService.price) || 0) -
+                          Math.round(((Number(selectedService.price) || 0) * paymentPercent) / 100))} NOK
+                      </Text>
+                    </View>
+                    <Text style={styles.paymentMethodDetail}>
+                      Choose how much of the service price to simulate paying now.
+                    </Text>
+                  </View>
+                </>
+              )}
+            </>
           )}
 
           <TouchableOpacity
@@ -496,6 +629,97 @@ const styles = StyleSheet.create({
   },
   slotChipText: { color: colors.textPrimary, fontWeight: "600" },
   slotChipTextActive: { color: colors.accentText },
+
+  paymentHint: {
+    color: colors.textSecondary,
+    fontSize: 12,
+    marginHorizontal: 20,
+    marginTop: -6,
+    marginBottom: 10,
+  },
+  paymentMethodCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    padding: 14,
+    marginHorizontal: 20,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  paymentMethodCardActive: {
+    borderColor: colors.accent,
+    backgroundColor: colors.surfaceMuted,
+  },
+  paymentMethodTitle: {
+    color: colors.textPrimary,
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  paymentMethodDetail: {
+    color: colors.textSecondary,
+    fontSize: 12,
+    marginTop: 3,
+    lineHeight: 17,
+  },
+  amountOptions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginHorizontal: 20,
+    marginBottom: 10,
+  },
+  amountOption: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+  },
+  amountOptionActive: {
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
+  },
+  amountOptionText: {
+    color: colors.textPrimary,
+    fontWeight: "600",
+    fontSize: 13,
+  },
+  amountOptionTextActive: {
+    color: colors.accentText,
+  },
+  paymentSummary: {
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    padding: 14,
+    marginHorizontal: 20,
+    marginBottom: 6,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 8,
+  },
+  paymentSummaryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  paymentSummaryLabel: {
+    color: colors.textSecondary,
+    fontSize: 13,
+  },
+  paymentSummaryValue: {
+    color: colors.textPrimary,
+    fontSize: 18,
+    fontWeight: "700",
+  },
+  paymentRemainingValue: {
+    color: colors.textPrimary,
+    fontSize: 15,
+    fontWeight: "600",
+  },
   confirmButton: {
     backgroundColor: colors.accent,
     borderRadius: 12,

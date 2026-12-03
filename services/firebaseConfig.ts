@@ -1,12 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getApp, getApps, initializeApp } from "firebase/app";
 import {
-    Auth,
-    getAuth,
-    getReactNativePersistence,
-    initializeAuth,
+  Auth,
+  getAuth,
+  // @ts-ignore
+  getReactNativePersistence,
+  initializeAuth,
 } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import {
+  Firestore,
+  getFirestore,
+  initializeFirestore,
+} from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
@@ -32,7 +37,17 @@ try {
   auth = getAuth(app);
 }
 
+// Long polling is more reliable than the default streaming connection on
+// emulators and some networks. initializeFirestore can only run once per app,
+// so on Fast Refresh we fall back to the existing instance.
+let firestore: Firestore;
+try {
+  firestore = initializeFirestore(app, { experimentalForceLongPolling: true });
+} catch {
+  firestore = getFirestore(app);
+}
+
 export { auth };
-export const db = getFirestore(app);
+export const db = firestore;
 export const storage = getStorage(app);
 export default app;

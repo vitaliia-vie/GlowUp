@@ -5,13 +5,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 type MenuRole = "client" | "master";
@@ -26,6 +26,9 @@ const CLIENT_ITEMS: MenuItem[] = [
   { label: "My Bookings", icon: "calendar-outline", href: "/(client)/bookings" },
   { label: "Messages", icon: "chatbubble-ellipses-outline", href: "/(client)/messages" },
   { label: "Notifications", icon: "notifications-outline", href: "/(client)/notifications" },
+  { label: "Settings", icon: "settings-outline", href: "/(client)/settings" },
+  { label: "Help & Support", icon: "help-circle-outline", href: "/(client)/help-support" },
+  { label: "Terms & Privacy", icon: "shield-checkmark-outline", href: "/(client)/terms-privacy" },
 ];
 
 const MASTER_ITEMS: MenuItem[] = [
@@ -36,6 +39,9 @@ const MASTER_ITEMS: MenuItem[] = [
   { label: "Availability", icon: "time-outline", href: "/(master)/availability" },
   { label: "Messages", icon: "chatbubble-ellipses-outline", href: "/(master)/messages" },
   { label: "Notifications", icon: "notifications-outline", href: "/(master)/notifications" },
+  { label: "Settings", icon: "settings-outline", href: "/(master)/settings" },
+  { label: "Help & Support", icon: "help-circle-outline", href: "/(master)/help-support" },
+  { label: "Terms & Privacy", icon: "shield-checkmark-outline", href: "/(master)/terms-privacy" },
 ];
 
 type Props = { role: MenuRole };

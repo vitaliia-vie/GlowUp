@@ -1,5 +1,14 @@
 export type UserRole = "client" | "master";
 
+// Which kinds of alerts a person wants. A missing key means "on".
+export interface NotificationSettings {
+  bookings: boolean; // requests, confirmations, moved or finished appointments
+  messages: boolean; // new chat messages
+  reminders: boolean; // 24 h and 2 h before a confirmed visit (scheduled on the phone)
+  cancellations: boolean; // an appointment was cancelled
+  reviews: boolean; // a client left a review (masters)
+}
+
 export interface UserProfile {
   uid: string;
   email: string;
@@ -17,7 +26,10 @@ export interface UserProfile {
   specialization?: string;
   instagram?: string; // username only, e.g. "anna.nails"
   favoriteMasterIds?: string[]; // masters saved with the heart
-    expoPushToken?: string; // this phone's push address (development build only)
+  expoPushToken?: string; // this phone's push address (development build only)
+  notificationSettings?: Partial<NotificationSettings>;
+  // "Sign out of all devices": sessions that started before this moment are closed
+  sessionsValidFrom?: number;
   createdAt: number;
 }
 

@@ -1,5 +1,5 @@
 import { db } from "@/services/firebaseConfig";
-import { UserProfile } from "@/types";
+import { NotificationSettings, UserProfile } from "@/types";
 import {
   arrayRemove,
   arrayUnion,
@@ -46,4 +46,19 @@ export async function savePushToken(uid: string, token: string): Promise<void> {
 // Called on sign out, so the next person on this phone doesn't get your pushes
 export async function clearPushToken(uid: string): Promise<void> {
   await updateDoc(doc(db, "users", uid), { expoPushToken: deleteField() });
+}
+
+export async function saveNotificationSettings(
+  uid: string,
+  settings: NotificationSettings,
+): Promise<void> {
+  await updateDoc(doc(db, "users", uid), { notificationSettings: settings });
+}
+
+// "Sign out of all devices": every session that started before `timestamp` is closed
+export async function setSessionsValidFrom(
+  uid: string,
+  timestamp: number,
+): Promise<void> {
+  await updateDoc(doc(db, "users", uid), { sessionsValidFrom: timestamp });
 }

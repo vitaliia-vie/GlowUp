@@ -1,15 +1,14 @@
-
 import { useAuth } from "@/contexts/AuthContext";
 import { subscribeToNotifications } from "@/services/notificationsApi";
 import { savePushToken } from "@/services/profileApi";
 import {
-    getPushToken,
-    requestNotificationPermission,
-    setupNotificationChannels,
+  getPushToken,
+  requestNotificationPermission,
+  setupNotificationChannels,
 } from "@/services/pushService";
 import {
-    cancelBookingReminders,
-    syncBookingReminders,
+  cancelBookingReminders,
+  syncBookingReminders,
 } from "@/services/reminderService";
 import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
@@ -22,6 +21,12 @@ export default function NotificationsBootstrap() {
 
   const uid = profile?.uid;
   const role = profile?.role;
+
+  // Reminders can be switched off in Notification Settings (on by default)
+  const remindersEnabled = profile?.notificationSettings?.reminders !== false;
+  const remindersEnabledRef = useRef(remindersEnabled);
+  remindersEnabledRef.current = remindersEnabled;
+  const previousRemindersEnabled = useRef(remindersEnabled);
 
   // Notification response is supported only on native platforms
   const lastResponse =
@@ -52,7 +57,7 @@ export default function NotificationsBootstrap() {
       const granted = await requestNotificationPermission();
       if (!granted) return;
 
-      await syncBookingReminders(uid);
+      await syncBookingReminders(uid, remindersEnabledRef.current);
 
       const token = await getPushToken();
       if (token) await savePushToken(uid, token);
@@ -61,13 +66,23 @@ export default function NotificationsBootstrap() {
     );
   }, [uid]);
 
+  // The reminders switch was flipped: add or remove the reminders right away
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    if (previousRemindersEnabled.current === remindersEnabled) return;
+    previousRemindersEnabled.current = remindersEnabled;
+
+    if (!uid) return;
+    syncBookingReminders(uid, remindersEnabled).catch(() => {});
+  }, [remindersEnabled, uid]);
+
   // Keep reminders in step with bookings
   useEffect(() => {
     if (Platform.OS === "web") return;
     if (!uid) return;
 
     const resync = () => {
-      syncBookingReminders(uid).catch(() => {});
+      syncBookingReminders(uid, remindersEnabledRef.current).catch(() => {});
     };
 
     const unsubscribe = subscribeToNotifications(uid, resync);

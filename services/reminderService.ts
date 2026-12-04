@@ -28,8 +28,18 @@ export async function cancelBookingReminders(): Promise<void> {
   );
 }
 
-// Rebuilds all reminders from the user's bookings
-export async function syncBookingReminders(uid: string): Promise<void> {
+// Rebuilds all reminders from the user's bookings.
+// With `enabled` = false (the person switched reminders off in Notification
+// Settings) it only removes the reminders that were scheduled before.
+export async function syncBookingReminders(
+  uid: string,
+  enabled = true,
+): Promise<void> {
+  if (!enabled) {
+    await cancelBookingReminders();
+    return;
+  }
+
   const permission = await Notifications.getPermissionsAsync();
   if (!permission.granted) return;
 

@@ -1,9 +1,11 @@
 import { db } from "@/services/firebaseConfig";
+import { isNotificationEnabled } from "@/services/notificationPreferences";
 import { sendPush } from "@/services/pushService";
 import {
   addDoc,
   collection,
   doc,
+  getDoc,
   getDocs,
   onSnapshot,
   orderBy,
@@ -39,6 +41,18 @@ const COL = "notifications";
 export async function createNotification(
   data: Omit<AppNotification, "id" | "isRead" | "createdAt">,
 ): Promise<void> {
+  // Respect the recipient's Notification Settings. If their settings can't be
+  // read for any reason, the notification is sent anyway.
+  try {
+    const recipient = await getDoc(doc(db, "users", data.userId));
+    if (
+      recipient.exists() &&
+      !isNotificationEnabled(recipient.data().notificationSettings, data.type)
+    ) {
+      return;
+    }
+  } catch {}
+
   await addDoc(collection(db, COL), {
     ...data,
     isRead: false,

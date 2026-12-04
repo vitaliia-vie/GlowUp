@@ -1,3 +1,4 @@
+import SupportCenter from "@/components/SupportCenter";
 import { colors } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { Ionicons } from "@expo/vector-icons";
@@ -127,40 +128,7 @@ export default function AccountInfoScreen({ kind, role }: Props) {
   }
 
   if (kind === "help") {
-    return (
-      <View style={styles.screen}>
-        <PageHeader title="Help & Support" subtitle="A little help when you need it" />
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={styles.introCard}>
-            <View style={styles.largeIcon}>
-              <Ionicons name="chatbubbles-outline" size={28} color={colors.accent} />
-            </View>
-            <Text style={styles.introTitle}>How can we help?</Text>
-            <Text style={styles.body}>
-              Find quick answers below. You can also use the in-app messages to contact a beauty
-              professional about an appointment.
-            </Text>
-          </View>
-          <Text style={styles.sectionLabel}>COMMON QUESTIONS</Text>
-          <InfoCard title="Where can I find my appointments?">
-            Open My Bookings from the navigation menu to see your booking information and status.
-          </InfoCard>
-          <InfoCard title="How do I update my profile?">
-            Open My Profile from the navigation menu. You can edit the profile details available
-            for your account type and save your changes.
-          </InfoCard>
-          <InfoCard title="How do I contact a master or client?">
-            Open Messages from the navigation menu to view your conversations.
-          </InfoCard>
-          <View style={styles.note}>
-            <Ionicons name="mail-outline" size={19} color={colors.textSecondary} />
-            <Text style={styles.noteText}>
-              Official support contact details will be added here before the app is released.
-            </Text>
-          </View>
-        </ScrollView>
-      </View>
-    );
+    return <SupportCenter role={role} onBack={() => router.back()} />;
   }
 
   return (
